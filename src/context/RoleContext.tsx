@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { apiFetch } from "@/lib/client-api";
 
 export type UserRole = "MANAGER" | "DEVELOPER";
 
@@ -88,7 +89,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
   // Fetch unique assignees dynamically from SQLite tasks
   const refreshDevelopers = useCallback(async () => {
     try {
-      const res = await fetch("/api/tasks");
+      const res = await apiFetch("/api/tasks");
       if (res.ok) {
         const tasks: Array<{ assignee?: string | null }> = await res.json();
         syncDevelopersFromTasks(tasks);
@@ -176,7 +177,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const res = await fetch("/api/auth/developer", {
+        const res = await apiFetch("/api/auth/developer", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username: trimmedName, password: passwordInput.trim() }),
@@ -223,7 +224,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       }
 
       try {
-        const res = await fetch("/api/auth/developer", {
+        const res = await apiFetch("/api/auth/developer", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -266,7 +267,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       newPassword: string
     ): Promise<{ success: boolean; error?: string; message?: string }> => {
       try {
-        const res = await fetch("/api/auth/developer", {
+        const res = await apiFetch("/api/auth/developer", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -296,7 +297,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       username: string
     ): Promise<{ success: boolean; error?: string; message?: string; defaultPassword?: string }> => {
       try {
-        const res = await fetch("/api/auth/developer", {
+        const res = await apiFetch("/api/auth/developer", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -344,7 +345,7 @@ export function RoleProvider({ children }: { children: React.ReactNode }) {
       sessionStorage.clear();
     } catch {}
 
-    fetch("/api/auth/logout", {
+    apiFetch("/api/auth/logout", {
       method: "POST",
       credentials: "same-origin",
     }).catch(() => {});

@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 
 interface TeamAccessModalProps {
   isOpen: boolean;
@@ -40,7 +41,7 @@ export function TeamAccessModal({ isOpen, onClose }: TeamAccessModalProps) {
   const loadAccounts = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/developer");
+      const res = await apiFetch("/api/auth/developer");
       if (res.ok) {
         const data = await res.json();
         setAccounts(Array.isArray(data) ? data : []);

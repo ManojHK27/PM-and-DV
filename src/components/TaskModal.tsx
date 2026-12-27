@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useId } from "react";
-import { X, Plus, AlertCircle, Loader2, FolderKanban, ArrowLeft } from "lucide-react";
+import { X, Plus, AlertCircle, Loader2, FolderKanban } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 import { toDateTimeLocalValue } from "@/lib/time-allocation";
 import { FixedTimeAllocator } from "@/components/FixedTimeAllocator";
 
@@ -25,7 +26,6 @@ export function TaskModal({
   isOpen,
   onClose,
   onTaskCreated,
-  projects: initialProjects = [],
   defaultStatus = "TODO",
   existingAssignees = [],
 }: TaskModalProps) {
@@ -33,12 +33,7 @@ export function TaskModal({
   const datalistId = useId();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [projects, setProjects] = useState<ProjectOption[]>(initialProjects);
-  const [selectedProjectId, setSelectedProjectId] = useState<string>(
-    initialProjects[0]?.id ?? ""
-  );
-  const [isCreatingNewProject, setIsCreatingNewProject] = useState<boolean>(false);
-  const [customProjectName, setCustomProjectName] = useState<string>("");
+  const [projectName, setProjectName] = useState<string>("");
   const [status, setStatus] = useState<string>(defaultStatus);
   const [priority, setPriority] = useState<string>("MEDIUM");
   const [storyPoints, setStoryPoints] = useState<number>(3);
@@ -57,42 +52,6 @@ export function TaskModal({
   useEffect(() => {
     setStatus(defaultStatus);
   }, [defaultStatus]);
-
-  useEffect(() => {
-    if (initialProjects.length > 0 && projects.length === 0) {
-      setProjects(initialProjects);
-      setSelectedProjectId((prev) => prev || initialProjects[0].id);
-    }
-  }, [initialProjects, projects.length]);
-
-  useEffect(() => {
-    if (!isOpen || !isManager) return;
-    let active = true;
-    async function loadProjects() {
-      try {
-        const res = await fetch("/api/projects");
-        if (res.ok && active) {
-          const data: ProjectOption[] = await res.json();
-          setProjects(data);
-          if (data.length === 0) {
-            setIsCreatingNewProject(true);
-            setSelectedProjectId("");
-          } else {
-            setSelectedProjectId((prev) => {
-              if (prev && data.some((p) => p.id === prev)) return prev;
-              return data[0].id;
-            });
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch projects:", err);
-      }
-    }
-    loadProjects();
-    return () => {
-      active = false;
-    };
-  }, [isOpen, isManager]);
 
   const assigneeOptions = Array.from(
     new Set([...existingAssignees, ...developers])
@@ -114,21 +73,17 @@ export function TaskModal({
   const parsedAllocatedHours =
     allocatedHours.trim() !== "" ? parseInt(allocatedHours, 10) : NaN;
   const isHoursValid = !Number.isNaN(parsedAllocatedHours) && parsedAllocatedHours > 0;
-  const hasValidProject = isCreatingNewProject
-    ? customProjectName.trim().length > 0
-    : selectedProjectId.trim().length > 0;
+  const hasValidProject = projectName.trim().length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) {
-      setError("Please enter a task title.");
+    const trimmedProjectName = projectName.trim();
+    if (!trimmedProjectName) {
+      setError("Please enter a Project Name.");
       return;
     }
 
-    if (!hasValidProject) {
-      setError("Please select an existing Project or enter a new Project Name.");
-      return;
-    }
+    const effectiveTitle = title.trim() || trimmedProjectName;
 
     if (!parsedAssignedObj || Number.isNaN(parsedAssignedObj.getTime())) {
       setError("A valid Assigning Date (Start Date & Time) is required.");
@@ -155,8 +110,9 @@ export function TaskModal({
 
     try {
       const payload: Record<string, any> = {
-        title: title.trim(),
+        title: effectiveTitle,
         description: description.trim() || null,
+        projectName: trimmedProjectName,
         status,
         priority,
         storyPoints: Number(storyPoints) || 0,
@@ -167,13 +123,7 @@ export function TaskModal({
         isBlocked,
       };
 
-      if (isCreatingNewProject) {
-        payload.projectName = customProjectName.trim();
-      } else {
-        payload.projectId = selectedProjectId;
-      }
-
-      const res = await fetch("/api/tasks", {
+      const res = await apiFetch("/api/tasks", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -191,21 +141,10 @@ export function TaskModal({
       if (trimmedAssignee) {
         addDeveloper(trimmedAssignee);
       }
-      if (created.project) {
-        setProjects((prev) =>
-          prev.some((p) => p.id === created.project.id)
-            ? prev
-            : [...prev, created.project].sort((a, b) => a.name.localeCompare(b.name))
-        );
-        setSelectedProjectId(created.project.id);
-      } else {
-        setSelectedProjectId(projects[0]?.id ?? "");
-      }
-      setIsCreatingNewProject(false);
-      setCustomProjectName("");
       onTaskCreated(created);
       onClose();
       // Reset remaining fields
+      setProjectName("");
       setTitle("");
       setDescription("");
       setStatus(defaultStatus);
@@ -243,10 +182,10 @@ export function TaskModal({
         <div className="mb-6">
           <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
             <Plus className="w-5 h-5 text-indigo-400" />
-            Assign Task / Project
+            Assign Project to Developer
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
-            Assign a developer to a project with a mandatory fixed deadline and time budget.
+            Assign a project (or specific module) with a fixed deadline and time budget.
           </p>
         </div>
 
@@ -258,17 +197,71 @@ export function TaskModal({
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
+          {/* Project Name & Assignee */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5 mb-1.5">
+                <FolderKanban className="w-3.5 h-3.5 text-indigo-400" />
+                <span>
+                  Project Name <span className="text-rose-400">*</span>
+                </span>
+              </label>
+
+              <input
+                type="text"
+                required
+                autoComplete="off"
+                value={projectName}
+                onChange={(e) => {
+                  setProjectName(e.target.value);
+                  setError(null);
+                }}
+                placeholder="e.g., E-Commerce Platform"
+                className="w-full px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all"
+              />
+              <p className="text-[10px] text-zinc-500 mt-1">
+                Code auto-generated (e.g., ECP) on submit.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                Assignee
+              </label>
+              <input
+                type="text"
+                list={datalistId}
+                autoComplete="off"
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value)}
+                placeholder="Select or type developer name..."
+                className="w-full px-3.5 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all"
+              />
+              <datalist id={datalistId}>
+                {assigneeOptions.map((name) => (
+                  <option key={name} value={name} />
+                ))}
+              </datalist>
+              <p className="text-[10px] text-zinc-500 mt-1">
+                Free-text or choose from team list.
+              </p>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
-              Title <span className="text-rose-400">*</span>
+              Module / Task Title{" "}
+              <span className="text-[10px] font-normal normal-case tracking-normal text-zinc-500">
+                (Optional)
+              </span>
             </label>
             <input
               type="text"
-              required
+              autoComplete="off"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Implement Webhook retry mechanism"
+              placeholder="Leave blank to use Project Name, or specify a module (e.g., Auth & Checkout)"
               className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all"
             />
           </div>
@@ -284,102 +277,6 @@ export function TaskModal({
               placeholder="Provide technical context, acceptance criteria, or deliverables..."
               className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/60 transition-all resize-none"
             />
-          </div>
-
-          {/* Project & Assignee */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <FolderKanban className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>
-                    Project <span className="text-rose-400">*</span>
-                  </span>
-                </label>
-
-                {isCreatingNewProject && projects.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsCreatingNewProject(false);
-                      setCustomProjectName("");
-                      setSelectedProjectId((prev) =>
-                        prev && projects.some((p) => p.id === prev)
-                          ? prev
-                          : projects[0]?.id ?? ""
-                      );
-                      setError(null);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-300 hover:text-white transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3 h-3" />
-                    <span>Back to list</span>
-                  </button>
-                )}
-              </div>
-
-              {!isCreatingNewProject ? (
-                <select
-                  required
-                  value={selectedProjectId}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setError(null);
-                    if (val === "__NEW__") {
-                      setIsCreatingNewProject(true);
-                      setCustomProjectName("");
-                    } else {
-                      setSelectedProjectId(val);
-                    }
-                  }}
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer"
-                >
-                  {projects.map((proj) => (
-                    <option key={proj.id} value={proj.id}>
-                      {proj.name} ({proj.key})
-                    </option>
-                  ))}
-                  <option value="__NEW__" className="text-indigo-400 font-semibold">
-                    + Create New Project...
-                  </option>
-                </select>
-              ) : (
-                <input
-                  type="text"
-                  required
-                  autoFocus
-                  value={customProjectName}
-                  onChange={(e) => {
-                    setCustomProjectName(e.target.value);
-                    setError(null);
-                  }}
-                  placeholder="Enter new project name..."
-                  className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-indigo-500/50 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                />
-              )}
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
-                Assignee
-              </label>
-              <input
-                type="text"
-                list={datalistId}
-                value={assignee}
-                onChange={(e) => setAssignee(e.target.value)}
-                placeholder="Select or type developer name..."
-                className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-              />
-              <datalist id={datalistId}>
-                {assigneeOptions.map((name) => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
-              <p className="text-[10px] text-zinc-500 mt-1">
-                Free-text or choose from team list.
-              </p>
-            </div>
           </div>
 
           {/* Status, Priority & Story Points */}
@@ -478,8 +375,7 @@ export function TaskModal({
                 !hasValidProject ||
                 !isAssignedValid ||
                 !isDueDateValid ||
-                !isHoursValid ||
-                !title.trim()
+                !isHoursValid
               }
               className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(99,102,241,0.25)] cursor-pointer"
             >

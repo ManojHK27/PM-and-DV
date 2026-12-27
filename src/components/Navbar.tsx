@@ -23,12 +23,12 @@ export function Navbar() {
   const navItems = isDeveloper
     ? [
         { label: "Dashboard", href: "/", icon: Activity },
-        { label: "Sprint Board", href: "/board", icon: Kanban },
+        { label: "Task Pipeline", href: "/board", icon: Kanban },
       ]
     : [
         { label: "Dashboard", href: "/", icon: Activity },
-        { label: "Sprint Board", href: "/board", icon: Kanban },
-        { label: "Backlog", href: "/backlog", icon: ListTodo },
+        { label: "Task Pipeline", href: "/board", icon: Kanban },
+        { label: "Project Queue", href: "/backlog", icon: ListTodo },
       ];
 
   return (

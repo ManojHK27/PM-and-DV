@@ -45,9 +45,9 @@ interface SprintReportModalProps {
 }
 
 const SPRINT_GOALS: Record<string, string> = {
-  "Sprint 3": "Deploy OpenTelemetry distributed tracing across services, optimize query indexing, and decrease cross-region latency below 200ms.",
-  "Sprint 2": "Deliver distributed token bucket rate limiting with Redis sliding windows and eliminate websocket connection leaks.",
-  "Sprint 1": "Establish foundational microservices API routing, JWT auth validation middleware, and high-availability database pooling.",
+  "Phase 3": "Deploy OpenTelemetry distributed tracing across services, optimize query indexing, and decrease cross-region latency below 200ms.",
+  "Phase 2": "Deliver distributed token bucket rate limiting with Redis sliding windows and eliminate websocket connection leaks.",
+  "Phase 1": "Establish foundational microservices API routing, JWT auth validation middleware, and high-availability database pooling.",
 };
 
 export function SprintReportModal({
@@ -81,9 +81,9 @@ export function SprintReportModal({
 
   const blockedTasks = sprintTasks.filter((t) => t.isBlocked);
 
-  // Determine sprint goal from name match
+  // Determine phase goal from name match
   const goalKey = Object.keys(SPRINT_GOALS).find((k) => currentSprint?.name.includes(k));
-  const sprintGoal = goalKey ? SPRINT_GOALS[goalKey] : "Deliver planned sprint commitments and ensure zero critical regression defects.";
+  const sprintGoal = goalKey ? SPRINT_GOALS[goalKey] : "Deliver planned phase commitments and ensure zero critical regression defects.";
 
   function handlePrint() {
     window.print();
@@ -97,10 +97,10 @@ export function SprintReportModal({
       >
         {/* Top Actions: Sprint Tabs, Print & Close */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-zinc-800/80 print:hidden">
-          {/* Sprint Selector */}
+          {/* Phase Selector */}
           <div className="flex items-center gap-2 overflow-x-auto">
             <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mr-1">
-              Select Sprint:
+              Select Phase:
             </span>
             {sprints.map((s) => (
               <button
@@ -142,7 +142,7 @@ export function SprintReportModal({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-indigo-400 text-xs font-mono font-semibold uppercase tracking-wider">
               <FileSpreadsheet className="w-4 h-4" />
-              <span>SEPM Executive Sprint Summary Report</span>
+              <span>SEPM Executive Phase Summary Report</span>
             </div>
             <span
               className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
@@ -160,19 +160,19 @@ export function SprintReportModal({
           </h1>
 
           <div className="flex items-center gap-4 text-xs text-zinc-400">
-            <span>Project: <strong className="text-white">CloudScale API (CS)</strong></span>
+            <span>Workspace: <strong className="text-white">DevPulse Delivery</strong></span>
             <span className="text-zinc-700">•</span>
             <span>Generated: <strong className="text-zinc-300">{new Date().toLocaleDateString()}</strong></span>
             <span className="text-zinc-700">•</span>
-            <span>Cycle Cadence: <strong className="text-zinc-300">2-Week Agile Iteration</strong></span>
+            <span>Cadence: <strong className="text-zinc-300">Project Phases</strong></span>
           </div>
         </div>
 
-        {/* Sprint Goal Box */}
+        {/* Phase Goal Box */}
         <div className="bg-zinc-950/70 p-4 rounded-xl border border-indigo-500/25 text-xs space-y-1">
           <div className="flex items-center gap-1.5 text-indigo-400 font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Sprint Goal & Strategic Objectives</span>
+            <span>Phase Goal & Strategic Objectives</span>
           </div>
           <p className="text-zinc-200 leading-relaxed text-sm font-medium">
             &ldquo;{sprintGoal}&rdquo;
@@ -238,7 +238,7 @@ export function SprintReportModal({
           <div className="bg-rose-500/10 border border-rose-500/25 p-4 rounded-xl text-xs space-y-2">
             <div className="flex items-center gap-2 text-rose-300 font-bold">
               <ShieldAlert className="w-4 h-4 text-rose-400" />
-              <span>Active Sprint Impediment Breakdown</span>
+              <span>Active Phase Impediment Breakdown</span>
             </div>
             <div className="space-y-1.5 pl-6">
               {blockedTasks.map((bt) => (
@@ -253,11 +253,11 @@ export function SprintReportModal({
           </div>
         )}
 
-        {/* Sprint Task Breakdown Table */}
+        {/* Phase Task Breakdown Table */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-              Sprint Task Inventory ({sprintTasks.length} items)
+              Phase Task Inventory ({sprintTasks.length} items)
             </h3>
             <span className="text-xs text-zinc-400 font-mono tabular-nums">{plannedPoints} total story points</span>
           </div>
@@ -278,7 +278,7 @@ export function SprintReportModal({
                 {sprintTasks.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-6 text-center text-zinc-500">
-                      No tasks assigned to this sprint.
+                      No tasks assigned to this phase.
                     </td>
                   </tr>
                 ) : (
@@ -340,7 +340,7 @@ export function SprintReportModal({
           <p className="text-zinc-300 leading-relaxed">
             {currentSprint?.status === "COMPLETED"
               ? "All committed story points successfully verified and deployed with zero production-blocking defects. Velocity predictability index remains within the 90%+ confidence threshold."
-              : "Sprint 3 is actively progressing along the burndown trajectory with key architectural features under review. Cross-team dependency on database index sync requires resolution to unblock CS-109."}
+              : "Phase 3 is actively progressing along the delivery trajectory with key architectural features under verification and deployment."}
           </p>
         </div>
       </div>

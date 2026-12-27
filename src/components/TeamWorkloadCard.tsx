@@ -11,6 +11,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 
 interface Task {
   id: string;
@@ -55,7 +56,7 @@ export function TeamWorkloadCard({ tasks, onOpenTeamAccess }: TeamWorkloadCardPr
 
   const fetchAccounts = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/developer");
+      const res = await apiFetch("/api/auth/developer");
       if (res.ok) {
         const list: DeveloperAccountSummary[] = await res.json();
         const map: Record<string, DeveloperAccountSummary> = {};

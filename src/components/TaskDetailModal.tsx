@@ -25,6 +25,7 @@ import {
   FolderKanban,
 } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 import { ProofOfWorkModal } from "@/components/ProofOfWorkModal";
 import { AssignDeveloperModal } from "@/components/AssignDeveloperModal";
 import { FixedTimeAllocator } from "@/components/FixedTimeAllocator";
@@ -199,7 +200,7 @@ export function TaskDetailModal({
     setDescSaveSuccess(false);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({ description: descriptionInput.trim() || null }),
@@ -225,7 +226,7 @@ export function TaskDetailModal({
     setSaveSuccess(false);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({ progressNotes: notes }),
@@ -251,7 +252,7 @@ export function TaskDetailModal({
     setReviewSaveSuccess(false);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({ managerReview: managerReviewInput.trim() || null }),
@@ -281,7 +282,7 @@ export function TaskDetailModal({
 
     setIsSavingAssignee(true);
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({ assignee: null }),
@@ -329,7 +330,7 @@ export function TaskDetailModal({
     setTimeSaveSuccess(false);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({
@@ -357,7 +358,7 @@ export function TaskDetailModal({
     if (!task || !isManager) return;
     setIsVerifying(true);
     try {
-      const res = await fetch(`/api/tasks/${task.id}/verify`, {
+      const res = await apiFetch(`/api/tasks/${task.id}/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({
@@ -396,7 +397,7 @@ export function TaskDetailModal({
     setIsStatusChanging(true);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", "x-devpulse-role": role },
         body: JSON.stringify({ status: statusId }),

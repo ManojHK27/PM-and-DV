@@ -12,6 +12,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 import {
   getDeadlineStatus,
   isValidGitHubUrl,
@@ -83,7 +84,7 @@ export function ProofOfWorkModal({
     setError(null);
 
     try {
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

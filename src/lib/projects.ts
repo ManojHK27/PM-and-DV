@@ -6,8 +6,8 @@ import prisma from "@/lib/prisma";
 async function generateUniqueProjectKey(projectName: string): Promise<string> {
   const words = projectName
     .trim()
-    .replace(/[^a-zA-Z0-9\s]/g, "")
-    .split(/\s+/)
+    .replace(/[^a-zA-Z0-9\s-_]/g, "")
+    .split(/[\s-_]+/)
     .filter(Boolean);
 
   let baseKey = "";

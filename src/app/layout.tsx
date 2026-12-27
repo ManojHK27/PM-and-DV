@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DevPulse - Agile SEPM Analytics & Sprint Board",
-  description: "Real-time Agile engineering dashboard, sprint burndown, team velocity, and interactive Kanban board.",
+  title: "DevPulse - Agile SEPM Analytics & Task Pipeline",
+  description: "Real-time Agile engineering dashboard, project task governance, and interactive Task Pipeline.",
 };
 
 export default function RootLayout({

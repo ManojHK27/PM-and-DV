@@ -3,6 +3,7 @@
 import { useState, useEffect, useId } from "react";
 import { X, UserPlus, AlertCircle, Loader2, CheckCircle2, Lock, FolderKanban } from "lucide-react";
 import { useRole } from "@/context/RoleContext";
+import { apiFetch } from "@/lib/client-api";
 import { toDateTimeLocalValue } from "@/lib/time-allocation";
 import { FixedTimeAllocator } from "@/components/FixedTimeAllocator";
 
@@ -94,7 +95,7 @@ export function AssignDeveloperModal({
 
     try {
       const trimmedDev = selectedDeveloper.trim();
-      const res = await fetch(`/api/tasks/${task.id}`, {
+      const res = await apiFetch(`/api/tasks/${task.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
