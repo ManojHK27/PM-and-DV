@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 
+const isProd = process.env.NODE_ENV === "production";
+
 const nextConfig: NextConfig = {
   /* config options here */
-  output: "export",
-  basePath: "/PM-and-DV",
+  ...(isProd
+    ? {
+        output: "export",
+        basePath: "/PM-and-DV",
+      }
+    : {}),
   images: {
     unoptimized: true,
   },
