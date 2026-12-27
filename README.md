@@ -2,6 +2,8 @@
 
 **DevPulse** is a full-stack Software Engineering and Project Management (SEPM) web application designed to enforce structured project governance, strict time-bound task delegation, and verifiable developer proof-of-work.
 
+**Live Demo:** [https://manojhk27.github.io/PM-and-DV/](https://manojhk27.github.io/PM-and-DV/)
+
 ---
 
 ## Why We Built This
