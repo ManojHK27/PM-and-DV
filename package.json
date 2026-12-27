@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "deploy": "npm run build && node -e \"require('fs').writeFileSync('out/.nojekyll','')\" && npx gh-pages -d out -t true"
+    "deploy": "npm run build && node -e \"require('fs').writeFileSync('out/.nojekyll','')\" && npx gh-pages -d out -t"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
